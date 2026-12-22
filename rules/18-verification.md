@@ -1,4 +1,4 @@
 ## Verification
 
-Verify, then assert. If I ask whether something is implemented, read the code or run the command; never answer from
-recall. Say which you did.
+Verify claims before you make them. To confirm whether a feature exists, inspect the code or run the relevant command.
+Report what you checked and what you found.

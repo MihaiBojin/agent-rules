@@ -44,10 +44,12 @@ class InstallerTests(unittest.TestCase):
         self.assertLessEqual(len(rules.splitlines()), 200)
         self.assertNotIn('## Threads', rules)
         self.assertNotIn('## How to answer me', rules)
-        self.assertIn('Verify, then assert.', rules)
+        self.assertIn('## Verification', rules)
         self.assertIn('## Git and releases', rules)
         self.assertIn('## Code and architecture', rules)
-        self.assertIn('do not apply to chat replies', rules)
+        self.assertIn('chat replies', rules)
+        self.assertIn('worktrees.pushHead=true', rules)
+        self.assertIn('commit.gpgsign=true', rules)
         (self.repo / 'rules/99-new.md').write_text('NEW RULE\n')
         self.run_make('build')
         self.assertIn('NEW RULE', self.artifact.read_text())
@@ -72,24 +74,21 @@ class InstallerTests(unittest.TestCase):
             self.run_make('install')
             self.assertTrue(agents.is_symlink())
             self.assertEqual(agents.resolve(), self.artifact)
-            self.assertIn(str(self.artifact), config.read_text())
+            self.assertNotIn(str(self.artifact), config.read_text())
             self.assertIn('model = "personal-model"', config.read_text())
             self.assertEqual(personal_link.resolve(), outside)
             self.assertEqual(collision.resolve(), outside)
             self.assertFalse(removed.is_symlink())
             self.assertTrue((personal_link.parent / '40-git.md').exists())
-            gemini = (self.home / '.gemini/GEMINI.md').read_text()
-            self.assertIn('@' + str(self.artifact), gemini)
             personal = self.home / '.codex/agent-rules-personal.md'
             self.assertIn('Personal above.', personal.read_text())
             self.assertIn('Personal below.', personal.read_text())
+            # Existing installations still pass the shared file to the hook.
             hook = subprocess.run([str(self.repo / 'hooks/codex-session-start.sh'),
                                    str(self.artifact)], env=self.env,
                                   capture_output=True, text=True, check=True)
             context = json.loads(hook.stdout)['hookSpecificOutput']['additionalContext']
-            self.assertEqual(context.count('Personal above.'), 1)
-            self.assertTrue(context.startswith(self.artifact.read_text()))
-            self.assertIn('Personal below.', context)
+            self.assertEqual(context, personal.read_text())
             before = (config.read_bytes(), personal.read_bytes())
             self.run_make('install')
             self.assertEqual(before, (config.read_bytes(), personal.read_bytes()))
@@ -101,20 +100,64 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(personal_link.resolve(), outside)
         self.assertNotIn('# >>> agent-rules >>>', config.read_text())
 
-    def test_project_install_and_status(self):
+    def test_gemini_upgrades_the_include_and_preserves_personal_text(self):
+        gemini = self.home / '.gemini/GEMINI.md'
+        gemini.write_text(f'Before\n<!-- >>> agent-rules >>> -->\n@{self.artifact}\n'
+                          '<!-- <<< agent-rules <<< -->\nAfter\n')
         self.run_make('install')
+        installed = gemini.read_text()
+        self.assertEqual(installed.count(f'@[Agent rules]({self.artifact})'), 1)
+        self.assertNotIn(f'@{self.artifact}', installed)
+        self.run_make('install')
+        self.assertEqual(gemini.read_text(), installed)
+        self.run_make('uninstall')
+        self.assertEqual(gemini.read_text(), 'Before\nAfter\n')
+
+    def test_gemini_rejects_an_unclosed_block_without_losing_text(self):
+        gemini = self.home / '.gemini/GEMINI.md'
+        original = 'Personal\n<!-- >>> agent-rules >>> -->\nKeep this line\n'
+        gemini.write_text(original)
+        for action in ('install', 'uninstall'):
+            result = self.run_make(action, ok=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('malformed managed block', result.stderr)
+            self.assertEqual(gemini.read_text(), original)
+
+    def test_project_install_and_status(self):
+        legacy = self.project / '.agents/rules'
+        legacy.mkdir(parents=True)
+        (legacy / '10-writing.md').symlink_to(self.repo / 'rules/10-writing.md')
+        (legacy / 'personal.md').write_text('Keep me\n')
         self.run_make('project')
         agents = self.project / 'AGENTS.md'
         self.assertEqual(agents.resolve(), self.artifact)
-        for directory in ('.claude/rules', '.agents/rules'):
-            self.assertFalse((self.project / directory / '25-threads.md').exists())
-            self.assertTrue((self.project / directory / '40-git.md').exists())
-            writing = (self.project / directory / '10-writing.md').read_text()
-            self.assertIn('do not apply to chat replies', writing)
+        self.assertFalse((legacy / '10-writing.md').is_symlink())
+        self.assertEqual((legacy / 'personal.md').read_text(), 'Keep me\n')
+        self.assertTrue((self.project / '.claude/rules/40-git.md').is_file())
         status = self.run_make('status').stdout
         self.assertIn(f'{self.artifact}: current', status)
         project_rules = next(line for line in status.splitlines() if '~/project/.claude/rules/' in line)
-        self.assertIn('linked (6)', project_rules)
+        count = len(list((self.repo / 'rules').glob('*.md')))
+        self.assertIn(f'linked ({count})', project_rules)
+
+    def test_project_reuses_global_codex_rules_on_upgrade(self):
+        self.run_make('project')
+        self.run_make('install')
+        self.run_make('project')
+        self.assertFalse((self.project / 'AGENTS.md').is_symlink())
+        self.assertFalse((self.project / '.agents/AGENTS.md').is_symlink())
+        self.assertEqual((self.home / '.codex/AGENTS.md').resolve(), self.artifact)
+
+    def test_project_preserves_both_instruction_files(self):
+        agents = self.project / 'AGENTS.md'
+        fallback = self.project / '.agents/AGENTS.md'
+        fallback.parent.mkdir()
+        agents.write_text('Project rules\n')
+        fallback.write_text('Antigravity rules\n')
+        for action in ('project', 'uninstall'):
+            self.run_make(action)
+            self.assertEqual(agents.read_text(), 'Project rules\n')
+            self.assertEqual(fallback.read_text(), 'Antigravity rules\n')
 
     def test_personal_collisions_are_untouched(self):
         agents = self.project / 'AGENTS.md'
@@ -125,10 +168,13 @@ class InstallerTests(unittest.TestCase):
         personal_repo_link = rule.parent / '60-code.md'
         personal_repo_link.symlink_to(self.repo / 'README.md')
         self.run_make('project')
+        fallback = self.project / '.agents/AGENTS.md'
+        self.assertEqual(fallback.resolve(), self.artifact)
         self.assertEqual(personal_repo_link.resolve(), self.repo / 'README.md')
         self.assertEqual(agents.resolve(), self.repo / 'README.md')
         self.assertEqual(rule.read_text(), 'personal git rule\n')
         self.run_make('uninstall')
+        self.assertFalse(fallback.is_symlink())
         self.assertEqual(agents.resolve(), self.repo / 'README.md')
         self.assertEqual(rule.read_text(), 'personal git rule\n')
 
@@ -166,7 +212,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('malformed managed block', result.stderr)
         self.assertEqual(agents.read_text(), original)
 
-    def test_hook_command_handles_repository_path_with_spaces(self):
+    def test_hook_skips_missing_personal_file_and_handles_spaces(self):
         moved = self.root / 'repo with spaces'
         self.repo.rename(moved)
         self.repo = moved
@@ -177,9 +223,11 @@ class InstallerTests(unittest.TestCase):
         command = json.loads(command_line.partition(' = ')[2])
         result = subprocess.run(command, shell=True, env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, '')
+        (self.home / '.codex/agent-rules-personal.md').write_text('Personal text\n')
+        result = subprocess.run(command, shell=True, env=self.env, capture_output=True, text=True, check=True)
         context = json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
-        self.assertIn('## Verification', context)
-        self.assertNotIn('## Threads', context)
+        self.assertEqual(context, 'Personal text\n')
 
     def test_hook_block_keeps_the_tables_codex_writes_into_it(self):
         # Codex records the trust of each hook in [hooks.state] tables, and it
@@ -197,7 +245,7 @@ class InstallerTests(unittest.TestCase):
         installed = config.read_text()
         self.assertEqual(installed.count('trusted_hash = "sha256:00"'), 1)
         self.assertEqual(installed.count('[[hooks.SessionStart]]'), 1)
-        self.assertIn(str(self.artifact), installed)
+        self.assertIn('codex-session-start.sh', installed)
         self.assertIn('writable_roots = ["/tmp"]', installed)
 
         backups = set(config.parent.glob('config.toml.bak-*'))
@@ -252,8 +300,8 @@ class InstallerTests(unittest.TestCase):
 
     def test_personal_pointer_defers_to_already_injected_context(self):
         self.run_make('build')
-        self.assertIn('read it only if its full contents are absent from the current context',
-                      self.artifact.read_text())
+        self.assertIn('In Codex', self.artifact.read_text())
+        self.assertIn('unless the session already includes its full text', self.artifact.read_text())
 
     def test_override_refuses_without_replacing_personal_instructions(self):
         override = self.home / '.codex/AGENTS.override.md'
