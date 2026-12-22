@@ -1,15 +1,10 @@
-# generated/
+# Compiled agent rules
 
-`AGENTS.md` is every `../rules/*.md` compiled into one file by `../install.sh build`. Edits here are lost on the next
-build. It contains no personal instructions.
+`make build` combines [the rule files](../rules/) in filename order into [AGENTS.md](AGENTS.md).
+Edit the sources. The next build overwrites changes in this directory's `AGENTS.md`.
 
-Codex symlinks it globally and in projects. Its global SessionStart hook reads the same file and injects migrated
-personal text from the user's home directory. The file instructs the agent to read that personal file when present.
-Claude Code and project Antigravity get symlinks to the source files. Global Antigravity gets an `@` include of this
-file.
+Codex and Antigravity read the compiled file. Claude Code reads the sources.
+The build keeps personal instructions out of the repository.
 
-It sits here so agents working on this repo do not load it as root guidance.
-
-Edit sources under `../rules/`, then run `make build`. `make status` reports whether it is current. `make test` checks
-the build against the checked-in file and exercises the real installer with fake home directories, including personal
-migration.
+Run `make status` to check whether the file matches the sources.
+See the [installation guide](../README.md) for each tool's paths.

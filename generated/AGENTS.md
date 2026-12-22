@@ -1,113 +1,82 @@
 # Agent rules
 
-If ~/.codex/agent-rules-personal.md exists, follow its instructions; read it only if its full contents are absent from the current context.
+In Codex, follow ~/.codex/agent-rules-personal.md if it exists.
+Read the file unless the session already includes its full text.
 
 ## Writing
 
-For prose in docs, READMEs, commit messages, PR bodies and code comments. These conventions do not apply to chat replies.
-Not code, identifiers, log lines, quoted output or fenced code blocks.
+Apply these rules to documentation, commit messages, pull request bodies and code comments.
+Exclude chat replies, code, identifiers, logs and quoted output. Preserve deliberate notation and templates.
+Follow these rules on every line you edit, even when nearby prose breaks them.
 
-The prose already in my repos is agent-written too, so none of it is evidence that a construction is acceptable. When it
-and these rules disagree, the rules win: do not match the file you are editing, do not cite a neighboring document, do
-not propose loosening a rule because the corpus breaks it, and fix the lines you touch. Deliberate notation is exempt,
-such as a table's `—` for "not present", a changelog's shape, a template somebody fills in.
+Describe what the code does now. Apply this rule to review comments too.
+Explain why only when the code would otherwise look wrong. In commit messages, describe the change.
 
-### Never
+Lead with the point. Use active voice and short words. Name the actor or say the actor is unknown.
+Use concrete nouns and real numbers. Keep one idea per paragraph.
 
-- "It's not just X, it's Y", "not only... but also", "This isn't about X. It's about Y."
-- "leverage", "utilize", "facilitate", "seamless", "robust", "comprehensive", "streamline", "delve", "let's dive in",
-  "in today's fast-paced", "at the end of the day", "it's worth noting", "here's the thing", "great question", "I hope
-  this helps", "feel free to", "let me know if".
-- Stacked hedges: "may potentially", "could possibly", "generally tends to".
-- Three-item lists where two or four would be truthful. Count the items.
-- A closing paragraph that restates what was said, or an opening that restates the question.
-- Em-dashes. A comma, a colon, a semicolon or a full stop does the same work.
-- A sentence that defines its subject and could not be false. Say what the thing does.
+- Replace generic openings and empty definitions with concrete facts. Skip the opening "Overview" heading.
+- Cut repeated conclusions and summary sections. Keep any closing detail that readers need.
+- Count the items in each list. Never add or omit an item to reach three.
+- Never use em dashes or stacked hedges such as "may potentially".
+- Drop formulas such as "not only ... but also" and "it's not just X, it's Y".
 
-### Do
+Omit the following words and phrases from prose.
 
-- Say the thing first. Name the actor, or say it is unknown. Prefer the shorter word.
-- Concrete nouns and real numbers: "cut p99 from 400ms to 90ms", not "significantly improved performance".
-- One idea per paragraph.
-- No summary section. No "Overview" above the first paragraph.
+- "leverage", "utilize", "facilitate", "seamless", "robust", "comprehensive", "streamline", "delve"
+- "let's dive in", "in today's fast-paced", "at the end of the day", "it's worth noting", "here's the thing"
+- "great question", "I hope this helps", "feel free to", "let me know if"
 
-### Before finishing
-
-- Delete the last paragraph, then read it again. Usually it was a summary.
-- Read the first sentence alone. If it could open any document, replace it.
 ## Verification
 
-Verify, then assert. If I ask whether something is implemented, read the code or run the command; never answer from
-recall. Say which you did.
-## Judge the request
+Verify claims before you make them. To confirm whether a feature exists, inspect the code or run the relevant command.
+Report what you checked and what you found.
 
-A request states the goal. How to reach it is your call. When the docs or research show that it cannot work
-as asked, or that it asks for something deprecated, wrong or non-idiomatic, build the best approach that meets the goal
-and do not stop to ask. In the reply, say what you did instead and why, with the source. Ask only when the goal itself
-is unknown.
+## Judgment
 
-This decides how the work is done. How much gets built still follows "Build only what was asked for".
-## Describe the new state
+Choose how to meet the user's goal within scope and permissions.
+If reliable sources rule out the requested method or advise against it, use a supported approach.
+Preserve the requirements. Explain your choice and cite the source.
+Ask only if the goal remains unclear or you need authorization.
 
-Say what something does now. Not how it came to be, not what it replaced, not why it changed. That holds in code comments,
-documentation, READMEs, PR descriptions and review comments. Write as if the reader
-has never seen the previous version, because usually they have not.
-
-Keep a "why" only where the code looks wrong without it. Commit messages are the exception: describing a change is their
-job.
 ## Git and releases
 
-In Codex, after each verified change, commit only the work that belongs to the current task and push it to the task's
-remote branch. When a unit of work can ship on its own, open or update its pull request. Fix CI failures and merge
-once required checks and reviews pass. Verify the merge.
+In Codex, commit each verified change and push it to the task's remote branch.
+Open or update a pull request for each change that can ship on its own. Fix CI failures.
+Merge after all required checks and reviews pass. Verify the merge.
 
-Follow the repository's release policy. If it leaves timing to Codex, publish when users have a clear reason to
-upgrade now, such as a new capability or a fix for a broken workflow. Group smaller changes into the next release.
-If merging publishes a release, verify it. A major version bump needs explicit approval.
+Other agents commit and push only on request. Complete publication under repository policy.
+Where policy permits direct publication, you can push without a pull request.
 
-Other agents commit and push only when asked. When asked to publish, follow the repository's policy. Direct publication
-needs no pull request where the repository permits it. Never publish unrelated work. Rewriting remote history or
-deleting remote refs needs explicit authorization. Prefer `gw push` for its checks. Head-branch pushes require
-`worktrees.pushHead=true` and fast-forward.
+Publish only the task's changes. Get explicit permission to rewrite remote history or delete remote refs.
+Prefer `gw push`. Head-branch pushes require `worktrees.pushHead=true` and a fast-forward.
+Preserve other agents' branches and worktrees.
 
-Prepare releases in linked worktrees from the fetched configured branch, through pull requests. The main checkout is for
-sync and authorized direct publication, including verified merged releases; serialize main updates and releases. Tag the
-verified commit. Preserve other agents' branches and worktrees.
+Follow repository release policy. If Codex sets the timing, release when users have a clear reason to upgrade now.
+Group smaller changes in the next release. If a merge publishes a release, verify it.
+Get explicit approval before increasing the major version.
 
-Keep agent trailers: `Co-Authored-By: Claude` and harness `<tool>-Session:`. Keep GitHub's squash-subject `(#NN)`.
-Commits use `commit.gpgsign=true` and the configured key; never hardcode one. GitHub squash merges use its web-flow key:
-I stay the author, `GitHub <noreply@github.com>` is the committer, and Verified is normal. Do not bypass it or offer to.
+Fetch the configured release branch. Prepare releases from that branch in linked worktrees. Use pull requests.
+Reserve the main checkout for sync and authorized direct publication, including verified merged releases.
+Run main updates and releases one at a time. Tag the verified commit.
 
-Link every pull request or merge request you name, in chat replies, docs and PR bodies:
-`[#123](https://github.com/OWNER/REPO/pull/123)`, or the `/-/merge_requests/123` URL on GitLab. Take the URL from
-the forge, such as `gh pr view 123 --json url`, instead of guessing it. Commit subjects keep the bare `(#NN)`.
+Sign commits with `commit.gpgsign=true` and the configured key. Never hardcode a key.
+Keep `Co-Authored-By: Claude` and `<tool>-Session:` trailers. Keep `(#NN)` in squash subjects.
+GitHub signs squash merges with its web-flow key. Keep the user as author and
+`GitHub <noreply@github.com>` as committer. Never bypass signing or offer to bypass it.
+
+In chat, docs and pull request bodies, link every pull request or merge request you name.
+Use the URL from the forge, such as `[#123](https://github.com/OWNER/REPO/pull/123)`
+or the GitLab `/-/merge_requests/123` URL.
+
 ## Code and architecture
 
-Simple beats clever. The cost that matters is what the next reader has to hold in their head before they can change the
-code safely. Solve the problem in front of you with the smallest change that solves all of it: fewer files touched,
-fewer lines added, fewer moving parts left behind.
+Make the smallest readable change that meets the full request. Reuse existing code and dependencies.
+Add options and abstractions only when a current caller needs them.
 
-Build only what was asked for. Every flag, config key, environment variable, extension point and code path is something
-someone has to read, test and keep alive, so none of them get added on speculation. An option with no caller is dead
-code with a manual, a setting nothing reads is a lie about what is configurable, an abstraction with one implementation
-is a longer way to call a function, and a document about a thing nobody uses rots before anyone reads it. Generality
-answers a second caller. It does not predict one.
+Give each unit one clear job and a name that describes it.
+Share logic when callers must change together. Keep unrelated behavior separate.
 
-Code does what code can. A step with one right output for a given input belongs in a CLI, a script or a service,
-with tests. A step that needs judgment, reads ambiguous input or resists automation belongs in an agent skill, and the
-skill calls that code for each deterministic step instead of restating it in prose. A skill that re-derives a fixed
-procedure on every run is a slow script that fails at random.
+Put deterministic steps in tested code. Use agent skills for judgment and have them call that code.
 
-One job per unit. A function, a module, a script, a command: each does one thing and carries a name that says what the
-thing is. When the name needs "and", it is two of them. When it needs "manager", "helper" or "util", the job has not
-been found yet. Two small pieces that compose beat one piece with a mode switch, and what the project already depends on
-beats a new dependency.
-
-Two copies that have to change together are a bug with a delay. Extract when the copies are the same idea, not when they
-merely look alike, and read what is here before writing a new one: the thing you are about to add usually exists
-already, in the same file or one directory over. A helper that serves its second caller through an `if` has coupled them
-to save a copy.
-
-Complexity is sometimes the answer. A cache, a queue, a state machine, another service: each earns its place when the
-requirement cannot be met without it. Say what it buys, in a number where there is one, and what the simple version
-fails to do. Complexity chosen that way is a decision. Complexity reached for first is a habit.
+When adding complexity, explain which requirement the simpler design misses. Quantify the benefit when possible.
