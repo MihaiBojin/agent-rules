@@ -57,11 +57,18 @@ Keep a "why" only where the code looks wrong without it. Commit messages are the
 job.
 ## Git and releases
 
-When the user asks to publish a change, carry publication through with `gw push` or `git push` under the repository's
-policy. A repository that permits direct publication needs no pull request exception. Commit and push only when asked;
-permission to run a push is not permission to publish unrelated work. Rewriting remote history or deleting remote refs
-needs explicit authorization. Prefer `gw push` for its checks; head-branch pushes require `worktrees.pushHead=true` and
-fast-forward.
+In Codex, after each verified change, commit only the work that belongs to the current task and push it to the task's
+remote branch. When a unit of work can ship on its own, open or update its pull request. Fix CI failures and merge
+once required checks and reviews pass. Verify the merge.
+
+Follow the repository's release policy. If it leaves timing to Codex, publish when users have a clear reason to
+upgrade now, such as a new capability or a fix for a broken workflow. Group smaller changes into the next release.
+If merging publishes a release, verify it. A major version bump needs explicit approval.
+
+Other agents commit and push only when asked. When asked to publish, follow the repository's policy. Direct publication
+needs no pull request where the repository permits it. Never publish unrelated work. Rewriting remote history or
+deleting remote refs needs explicit authorization. Prefer `gw push` for its checks. Head-branch pushes require
+`worktrees.pushHead=true` and fast-forward.
 
 Prepare releases in linked worktrees from the fetched configured branch, through pull requests. The main checkout is for
 sync and authorized direct publication, including verified merged releases; serialize main updates and releases. Tag the
