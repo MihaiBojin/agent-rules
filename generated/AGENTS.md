@@ -45,7 +45,7 @@ In Codex, commit each verified change and push it to the task's remote branch.
 Open or update a pull request for each change that can ship on its own. Fix CI failures.
 Merge after all required checks and reviews pass. Verify the merge.
 
-Other agents commit and push only on request. Complete publication under repository policy.
+Complete publication under repository policy.
 Where policy permits direct publication, you can push without a pull request.
 
 Publish only the task's changes. Get explicit permission to rewrite remote history or delete remote refs.
