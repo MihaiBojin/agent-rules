@@ -48,7 +48,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('## Git and releases', rules)
         self.assertIn('## Code and architecture', rules)
         self.assertIn('chat replies', rules)
-        self.assertIn('worktrees.pushHead=true', rules)
+        self.assertIn('merge-by-pull-request', rules)
         self.assertIn('commit.gpgsign=true', rules)
         (self.repo / 'rules/99-new.md').write_text('NEW RULE\n')
         self.run_make('build')
