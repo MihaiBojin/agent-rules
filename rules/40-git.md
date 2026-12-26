@@ -8,7 +8,8 @@ Complete publication under repository policy.
 Where policy permits direct publication, you can push without a pull request.
 
 Publish only the task's changes. Get explicit permission to rewrite remote history or delete remote refs.
-Prefer `gw push`. Head-branch pushes require `worktrees.pushHead=true` and a fast-forward.
+Prefer `gw push`. It pushes the head branch only as a fast-forward, and only where that branch's
+`.releasetools.yaml` lists `merge-by-pull-request` under `conventions.except`.
 Preserve other agents' branches and worktrees.
 
 Follow repository release policy. If Codex sets the timing, release when users have a clear reason to upgrade now.
