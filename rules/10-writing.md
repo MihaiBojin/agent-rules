@@ -3,6 +3,7 @@
 Apply these rules to documentation, commit messages, pull request bodies and code comments.
 Exclude chat replies, code, identifiers, logs and quoted output. Preserve deliberate notation and templates.
 Follow these rules on every line you edit, even when nearby prose breaks them.
+These texts outlive the chat, so write for a reader who has only the file or the commit.
 
 Describe what the code does now. Apply this rule to review comments too.
 Explain why only when the code would otherwise look wrong. In commit messages, describe the change.
@@ -16,10 +17,14 @@ Use concrete nouns and real numbers. Keep one idea per paragraph.
 - Punctuate with commas, colons, semicolons or full stops in place of em dashes. Hedge once: "may", not "may potentially".
 - State the claim itself. Write "X does Y" where a draft says "not only ... but also" or "it's not just X, it's Y".
 
-Rewrite a draft the way this example does.
+Rewrite drafts the way these examples do.
 
 - Before: "This change introduces a robust caching layer that not only improves speed but also reduces load."
 - After: "Cache user lookups for 60 seconds. The profile page now runs 1 query instead of 12."
+- Before: "Overview: `zonecheck` provides comprehensive support for validating DNS zones."
+- After: "`zonecheck` prints the hosts in a zone file that do not resolve."
+- Before: "It was decided that retries might potentially help with the timeouts."
+- After: "The payments team added 3 retries. The cause of the timeouts is unknown."
 
 Omit the following words and phrases from prose.
 

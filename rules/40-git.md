@@ -7,7 +7,8 @@ Merge after all required checks and reviews pass. Verify the merge.
 Complete publication under repository policy.
 Where policy permits direct publication, you can push without a pull request.
 
-Publish only the task's changes. Get explicit permission to rewrite remote history or delete remote refs.
+Publish only the task's changes. Get explicit permission to rewrite remote history or delete remote refs,
+because other people and agents build on them.
 Prefer `gw push`. It pushes the head branch only as a fast-forward, and only where that branch's
 `.releasetools.yaml` lists `merge-by-pull-request` under `conventions.except`.
 Preserve other agents' branches and worktrees.
@@ -22,6 +23,7 @@ Run main updates and releases one at a time. Tag the verified commit.
 
 Sign commits with `commit.gpgsign=true` and the configured key. Never hardcode a key.
 End each commit message with trailers for every agent that worked on the commit, and for no other agent.
+The trailers record who did the work.
 
 - Claude: `Co-Authored-By: Claude <model> <noreply@anthropic.com>`.
   When the session has a claude.ai link, add `Claude-Session: https://claude.ai/code/session_<id>`.
