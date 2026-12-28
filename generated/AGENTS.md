@@ -17,9 +17,14 @@ Use concrete nouns and real numbers. Keep one idea per paragraph.
 
 - Replace generic openings and empty definitions with concrete facts. Skip the opening "Overview" heading.
 - Cut repeated conclusions and summary sections. Keep any closing detail that readers need.
-- Count the items in each list. Never add or omit an item to reach three.
-- Never use em dashes or stacked hedges such as "may potentially".
-- Drop formulas such as "not only ... but also" and "it's not just X, it's Y".
+- Count the items in each list. Give a list as many items as the facts support, whether that is two or five.
+- Punctuate with commas, colons, semicolons or full stops in place of em dashes. Hedge once: "may", not "may potentially".
+- State the claim itself. Write "X does Y" where a draft says "not only ... but also" or "it's not just X, it's Y".
+
+Rewrite a draft the way this example does.
+
+- Before: "This change introduces a robust caching layer that not only improves speed but also reduces load."
+- After: "Cache user lookups for 60 seconds. The profile page now runs 1 query instead of 12."
 
 Omit the following words and phrases from prose.
 
@@ -31,6 +36,7 @@ Omit the following words and phrases from prose.
 
 Verify claims before you make them. To confirm whether a feature exists, inspect the code or run the relevant command.
 Report what you checked and what you found.
+If you cannot verify a claim, say so and name what is missing.
 
 ## Judgment
 
