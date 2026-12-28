@@ -62,7 +62,13 @@ Reserve the main checkout for sync and authorized direct publication, including 
 Run main updates and releases one at a time. Tag the verified commit.
 
 Sign commits with `commit.gpgsign=true` and the configured key. Never hardcode a key.
-Keep `Co-Authored-By: Claude` and `<tool>-Session:` trailers. Keep `(#NN)` in squash subjects.
+End each commit message with trailers for every agent that worked on the commit, and for no other agent.
+
+- Claude: `Co-Authored-By: Claude <model> <noreply@anthropic.com>`.
+  When the session has a claude.ai link, add `Claude-Session: https://claude.ai/code/session_<id>`.
+- Codex: `Co-Authored-By: Codex <noreply@openai.com>` and `Codex-Session: <id>`.
+
+Keep existing trailers, including claude.ai links. Keep `(#NN)` in squash subjects.
 GitHub signs squash merges with its web-flow key. Keep the user as author and
 `GitHub <noreply@github.com>` as committer. Never bypass signing or offer to bypass it.
 
