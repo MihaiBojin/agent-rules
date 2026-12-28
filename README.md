@@ -72,11 +72,18 @@ Each source covers one topic.
 | [60-code.md](rules/60-code.md) | Keep changes small and put deterministic steps in code. |
 
 Run `make build` after editing a rule. If you add, remove or rename files, repeat the install for each scope.
-Start a new session to check the result. Compare outputs on the same task before and after the edit.
+Start a new session to load the result.
+
+Run `make eval` to check that agents follow the edited rules. It needs a signed-in `claude` and reports about $0.30 of usage.
+It asks Claude for five short texts, three times each, with and without the rules, and prints how many runs passed.
+A case succeeds when at least 2 of its 3 runs pass with the rules. `make eval` fails if any case falls short.
+To compare two versions, pass both files: `python3 tests/eval_rules.py OLD.md generated/AGENTS.md`.
+Three runs show a rule that works or breaks. They cannot rank two versions that both pass.
+
 The [dialogue plugin](https://github.com/MihaiBojin/agent-plugins) controls chat formatting and decision threads.
 
 Run `make test` with Python 3 and `jq`. The tests use temporary homes and projects.
-CI checks that the compiled file matches the sources and stays within the repository's 200-line limit.
+CI does not run `make eval`. It checks that the compiled file matches the sources and stays within the repository's 200-line limit.
 
 ## Remove the rules
 
